@@ -1,3 +1,6 @@
+from texts import texts
+
+
 # Check whether the user has administrator privileges.
 # 检查用户是否具有管理员权限。
 def check_admin(message, cur):
@@ -13,6 +16,7 @@ def check_admin(message, cur):
 # Create the database tables if they do not already exist.
 # 如果数据库表不存在，则创建相应的数据表。
 def create_tables(data):
+    data.execute("create table if not exists languages (user_id integer primary key, language text)")
     data.execute(
         "create table if not exists shop (id integer primary key autoincrement, name text unique, description text, img text, price integer, count integer)")
     data.execute(
@@ -44,16 +48,12 @@ def make_order(user, name, count, data, cur):
 
 # Retrieve product information and format it as a text list.
 # 获取商品信息并将其整理为文本列表。
-def get_products_text(cur):
+def get_products_text(cur, lang="ru"):
     cur.execute("select name,description,price,count,img from shop")
     text = ""
     for name, description, price, count, img in cur.fetchall():
         text += (
-            f"Название: {name}\n"
-            f"Описание: {description}\n"
-            f"Цена: {price}\n"
-            f"Количество: {count}\n"
-            f"Изображение: {img}\n\n"
+            texts[lang]["product"].format(name, description, price, count, img)
         )
     return text
 
